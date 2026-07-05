@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>مسابقه ساعت‌شناسی - خانم شایسته صفی</title>
+    <title>مسابقه ساعت‌شناسی -  شایسته صفی</title>
     <style>
         body { 
             background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 99%, #fad0c4 100%); 
@@ -21,13 +21,16 @@
             padding: 30px; 
             border-radius: 40px; 
             box-shadow: 0 15px 35px rgba(0,0,0,0.2); 
-            max-width: 400px; 
+            max-width: 450px; 
             width: 90%;
             border: 5px solid #fff;
+            margin-top: 20px;
         }
         canvas { 
-            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.2));
-            margin-bottom: 10px;
+            filter: drop-shadow(0 8px 15px rgba(0,0,0,0.2));
+            margin-bottom: 20px;
+            background: white;
+            border-radius: 50%;
         }
         h1 { color: #ff5e57; font-size: 28px; margin-bottom: 10px; }
         p { color: #555; font-size: 18px; }
@@ -40,6 +43,7 @@
             font-size: 18px; 
             text-align: center;
             margin-bottom: 20px;
+            outline: none;
         }
 
         .btn-container {
@@ -65,16 +69,20 @@
         button:hover { transform: scale(1.05); background: #00f2fe; }
         button:active { transform: scale(0.95); }
 
-        .option-btn { background: #ff7e5f; box-shadow: 0 4px 15px rgba(255, 126, 95, 0.4); }
+        .option-btn { 
+            background: #ff7e5f; 
+            box-shadow: 0 4px 15px rgba(255, 126, 95, 0.4); 
+        }
         .option-btn:hover { background: #feb47b; }
 
         .hidden { display: none; }
         .teacher-name { color: #ff5e57; font-weight: bold; }
+        #score-text { font-size: 24px; color: #4facfe; font-weight: bold; }
     </style>
 </head>
 <body>
 
-<!-- فایل صوتی را در کنار این فایل قرار دهید -->
+<!-- فایل صوتی -->
 <audio id="bgMusic" loop><source src="music.mp3" type="audio/mpeg"></audio>
 
 <!-- صفحه شروع -->
@@ -87,13 +95,15 @@
 
 <!-- صفحه سوالات -->
 <div id="quiz-screen" class="card hidden">
-    <canvas id="clock" width="260" height="260"></canvas>
+    <canvas id="clock" width="300" height="300"></canvas>
+    <div id="question-info" style="margin-bottom: 10px; font-weight: bold; color: #555;"></div>
     <div id="options" class="btn-container"></div>
 </div>
 
 <!-- صفحه نتیجه -->
 <div id="result-screen" class="card hidden">
     <h2 id="finalMsg"></h2>
+    <p id="score-text"></p>
     <div id="cheer" style="font-size: 4em; margin: 20px;"></div>
     <button onclick="location.reload()">دوباره امتحان کن 🔄</button>
 </div>
@@ -101,8 +111,8 @@
 <script>
     const canvas = document.getElementById("clock");
     const ctx = canvas.getContext("2d");
+    const bgMusic = document.getElementById("bgMusic");
     
-    // سوالات متنوع (ساعت کامل، نیم‌ساعت، ربع‌ساعت)
     const questions = [
         { h: 3, m: 0, o: ["03:00", "03:15"] },
         { h: 6, m: 30, o: ["06:00", "06:30"] },
@@ -116,45 +126,29 @@
         { h: 7, m: 45, o: ["07:45", "07:30"] }
     ];
 
-    let currentQ = 0, score = 0;
+    let currentQ = 0, score = 0, studentName = "";
 
-    function drawClock(h, m) {
-        const cx = 130, cy = 130, r = 110;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    function startGame() {
+        studentName = document.getElementById("studentName").value.trim();
+        if (studentName === "") {
+            alert("لطفاً ابتدا نام خود را بنویسید 😊");
+            return;
+        }
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        
+        // شروع موسیقی
+        bgMusic.play().catch(e => console.log("Music play blocked by browser"));
+        
+        showQuestion();
+    }
 
-        // ۱. رسم بدنه ساعت (سایه و قاب)
-        ctx.beginPath();
-        ctx.arc(cx, cy, r + 5, 0, Math.PI * 2);
-        ctx.fillStyle = "#333"; // حاشیه تیره
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.fillStyle = "white"; // صفحه ساعت
-        ctx.fill();
-        ctx.strokeStyle = "#4facfe";
-        ctx.lineWidth = 8;
-        ctx.stroke();
-
-        // ۲. رسم نقاط دقیقه‌ (Ticks)
-        ctx.strokeStyle = "#ddd";
-        ctx.lineWidth = 2;
-        for (let i = 0; i < 60; i++) {
-            let angle = (i * 6) * Math.PI / 180;
-            let len = i % 5 === 0 ? 15 : 7;
-            ctx.beginPath();
-            ctx.moveTo(cx + Math.cos(angle) * (r - 5), cy + Math.sin(angle) * (r - 5));
-            ctx.lineTo(cx + Math.cos(angle) * (r - 5 - len), cy + Math.sin(angle) * (r - 5 - len));
-            ctx.stroke();
+    function showQuestion() {
+        if (currentQ >= questions.length) {
+            showResult();
+            return;
         }
 
-        // ۳. رسم اعداد (بسیار بزرگ و خوانا)
-        ctx.fillStyle = "#333";
-        ctx.font = "bold 24px Tahoma";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        for (let i = 1; i <= 12; i++) {
-            let angle = (i * 30 - 90) * Math.PI / 180;
-            let x = cx + Math.cos(angle) * (r - 30);
-            let y = cy + Math.sin(angle) * (r - 30);
-            ctx.fillText
+        const q = questions[currentQ];
+        document.getElementById("question-info").innerText = `سوال ${currentQ + 1} از 10`;
+        drawClock(q.h, q
