@@ -2,153 +2,106 @@
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>مسابقه ساعت‌شناسی -  شایسته صفی</title>
+    <title>بازی ساعت‌شناسی - کلاس خانم شایسته صفی</title>
     <style>
-        body { 
-            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 99%, #fad0c4 100%); 
-            font-family: 'Tahoma', sans-serif; 
-            text-align: center; 
-            margin: 0; 
-            padding: 20px; 
-            min-height: 100vh; 
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-        .card { 
-            background: rgba(255, 255, 255, 0.95); 
-            padding: 30px; 
-            border-radius: 40px; 
-            box-shadow: 0 15px 35px rgba(0,0,0,0.2); 
-            max-width: 450px; 
-            width: 90%;
-            border: 5px solid #fff;
-            margin-top: 20px;
-        }
-        canvas { 
-            filter: drop-shadow(0 8px 15px rgba(0,0,0,0.2));
-            margin-bottom: 20px;
-            background: white;
-            border-radius: 50%;
-        }
-        h1 { color: #ff5e57; font-size: 28px; margin-bottom: 10px; }
-        p { color: #555; font-size: 18px; }
-        
-        input[type="text"] {
-            padding: 15px; 
-            border-radius: 15px; 
-            border: 2px solid #ff9a9e; 
-            width: 80%; 
-            font-size: 18px; 
-            text-align: center;
-            margin-bottom: 20px;
-            outline: none;
-        }
-
-        .btn-container {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-            align-items: center;
-        }
-
-        button { 
-            background: #4facfe; 
-            color: white; 
-            border: none; 
-            padding: 15px 20px; 
-            border-radius: 20px; 
-            font-size: 22px; 
-            font-weight: bold;
-            cursor: pointer; 
-            width: 100%; 
-            transition: all 0.2s ease;
-            box-shadow: 0 4px 15px rgba(79, 172, 254, 0.4);
-        }
-        button:hover { transform: scale(1.05); background: #00f2fe; }
-        button:active { transform: scale(0.95); }
-
-        .option-btn { 
-            background: #ff7e5f; 
-            box-shadow: 0 4px 15px rgba(255, 126, 95, 0.4); 
-        }
-        .option-btn:hover { background: #feb47b; }
-
+        body { background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%); font-family: Tahoma, sans-serif; text-align: center; padding: 20px; min-height: 100vh; }
+        .card { background: white; padding: 25px; border-radius: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); max-width: 450px; margin: auto; }
+        canvas { background: #fff; border-radius: 50%; border: 8px solid #333; margin-bottom: 20px; }
+        button { background: #ff5e57; color: white; border: none; padding: 15px; border-radius: 15px; font-size: 18px; cursor: pointer; margin: 10px; width: 40%; transition: 0.3s; }
+        button:hover { background: #ff3f34; transform: scale(1.1); }
         .hidden { display: none; }
-        .teacher-name { color: #ff5e57; font-weight: bold; }
-        #score-text { font-size: 24px; color: #4facfe; font-weight: bold; }
     </style>
 </head>
 <body>
 
-<!-- فایل صوتی -->
 <audio id="bgMusic" loop><source src="music.mp3" type="audio/mpeg"></audio>
 
-<!-- صفحه شروع -->
 <div id="start-screen" class="card">
-    <h1>⏰ مسابقه ساعت‌شناسی</h1>
-    <p>آموزگار : <span class="teacher-name">شایسته صفی</span></p>
-    <input type="text" id="studentName" placeholder="اسم قهرمان رو بنویس...">
-    <button onclick="startGame()">شروع بازی هیجان‌انگیز! 🚀</button>
+    <h1>ساعت رو یاد بگیر! ⏰</h1>
+    <p>آموزگار: <strong>شایسته صفی</strong></p>
+    <input type="text" id="studentName" placeholder="نام دانش‌آموز عزیز..." style="padding: 10px; border-radius: 10px; border: 1px solid #ccc; width: 70%;">
+    <br><br>
+    <button onclick="startGame()" style="width: 80%;">بزن بریم مسابقه! 🚀</button>
 </div>
 
-<!-- صفحه سوالات -->
 <div id="quiz-screen" class="card hidden">
-    <canvas id="clock" width="300" height="300"></canvas>
-    <div id="question-info" style="margin-bottom: 10px; font-weight: bold; color: #555;"></div>
-    <div id="options" class="btn-container"></div>
+    <canvas id="clock" width="220" height="220"></canvas>
+    <div id="options"></div>
 </div>
 
-<!-- صفحه نتیجه -->
 <div id="result-screen" class="card hidden">
     <h2 id="finalMsg"></h2>
-    <p id="score-text"></p>
-    <div id="cheer" style="font-size: 4em; margin: 20px;"></div>
-    <button onclick="location.reload()">دوباره امتحان کن 🔄</button>
+    <div id="cheer" style="font-size: 3em; margin: 20px;"></div>
+    <button onclick="location.reload()" style="width: 80%;">بازی دوباره</button>
 </div>
 
 <script>
     const canvas = document.getElementById("clock");
     const ctx = canvas.getContext("2d");
-    const bgMusic = document.getElementById("bgMusic");
-    
     const questions = [
-        { h: 3, m: 0, o: ["03:00", "03:15"] },
-        { h: 6, m: 30, o: ["06:00", "06:30"] },
-        { h: 9, m: 15, o: ["09:15", "09:45"] },
-        { h: 1, m: 0, o: ["01:00", "01:30"] },
-        { h: 12, m: 30, o: ["12:30", "12:00"] },
-        { h: 4, m: 45, o: ["04:45", "04:15"] },
-        { h: 8, m: 15, o: ["08:15", "08:00"] },
-        { h: 10, m: 30, o: ["10:30", "11:30"] },
-        { h: 5, m: 0, o: ["05:00", "05:15"] },
-        { h: 7, m: 45, o: ["07:45", "07:30"] }
+        { h: 3, m: 0, o: ["03:00", "03:15"] }, { h: 6, m: 30, o: ["06:30", "07:30"] },
+        { h: 9, m: 15, o: ["09:15", "09:45"] }, { h: 12, m: 0, o: ["12:00", "12:15"] },
+        { h: 5, m: 30, o: ["05:30", "04:30"] }, { h: 8, m: 15, o: ["08:15", "08:30"] },
+        { h: 2, m: 45, o: ["02:45", "03:45"] }, { h: 10, m: 30, o: ["10:30", "11:30"] },
+        { h: 4, m: 15, o: ["04:15", "04:45"] }, { h: 11, m: 0, o: ["11:00", "10:00"] }
     ];
 
-    let currentQ = 0, score = 0, studentName = "";
+    let currentQ = 0, score = 0;
 
-    function startGame() {
-        studentName = document.getElementById("studentName").value.trim();
-        if (studentName === "") {
-            alert("لطفاً ابتدا نام خود را بنویسید 😊");
-            return;
+    function drawClock(h, m) {
+        ctx.clearRect(0,0,220,220);
+        ctx.strokeStyle = "#333"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(110,110,100,0,Math.PI*2); ctx.stroke();
+        
+        // رسم اعداد
+        ctx.fillStyle = "#333"; ctx.font = "20px Arial";
+        for(let i=1; i<=12; i++){
+            let angle = (i-3) * Math.PI/6;
+            ctx.fillText(i, 110 + 75*Math.cos(angle)-5, 110 + 75*Math.sin(angle)+7);
         }
-        document.getElementById("start-screen").classList.add("hidden");
-        document.getElementById("quiz-screen").classList.remove("hidden");
+
+        // عقربه ساعت
+        let hAngle = (h * 30 + m * 0.5) * Math.PI / 180 - Math.PI/2;
+        ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(110,110); 
+        ctx.lineTo(110+40*Math.cos(hAngle), 110+40*Math.sin(hAngle)); ctx.stroke();
         
-        // شروع موسیقی
-        bgMusic.play().catch(e => console.log("Music play blocked by browser"));
-        
-        showQuestion();
+        // عقربه دقیقه
+        let mAngle = (m * 6) * Math.PI / 180 - Math.PI/2;
+        ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(110,110); 
+        ctx.lineTo(110+70*Math.cos(mAngle), 110+70*Math.sin(mAngle)); ctx.stroke();
     }
 
-    function showQuestion() {
-        if (currentQ >= questions.length) {
-            showResult();
-            return;
-        }
+    function startGame() {
+        document.getElementById("bgMusic").play();
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+        showQ();
+    }
 
-        const q = questions[currentQ];
-        document.getElementById("question-info").innerText = `سوال ${currentQ + 1} از 10`;
-        drawClock(q.h, q
+    function showQ() {
+        if(currentQ >= questions.length) return endQuiz();
+        let q = questions[currentQ];
+        drawClock(q.h, q.m);
+        let container = document.getElementById("options");
+        container.innerHTML = "";
+        q.o.forEach(opt => {
+            let btn = document.createElement("button");
+            btn.innerText = opt;
+            btn.onclick = () => { 
+                let correct = q.h.toString().padStart(2,'0')+":"+q.m.toString().padStart(2,'0');
+                if(opt === correct) score++; 
+                currentQ++; showQ(); 
+            };
+            container.appendChild(btn);
+        });
+    }
+
+    function endQuiz() {
+        document.getElementById("quiz-screen").classList.add("hidden");
+        document.getElementById("result-screen").classList.remove("hidden");
+        document.getElementById("finalMsg").innerText = "آفرین! امتیاز نهایی تو: " + score + " از ۱۰";
+        document.getElementById("cheer").innerHTML = score >= 8 ? "🏆" : "⭐";
+    }
+</script>
+</body>
+</html>
