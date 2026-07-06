@@ -19,7 +19,7 @@
 <div id="start-screen" class="card">
     <h1>ساعت رو یاد بگیر! ⏰</h1>
     <p>آموزگار: <strong>شایسته صفی</strong></p>
-    <input type="text" id="studentName" placeholder="نام دانش‌آموز عزیز..." style="padding: 10px; border-radius: 10px; border: 1px solid #ccc; width: 70%;">
+    <input type="text" id="studentName" placeholder="نام دانش‌آموز قشنگم..." style="padding: 10px; border-radius: 10px; border: 1px solid #ccc; width: 70%;">
     <br><br>
     <button onclick="startGame()" style="width: 80%;">بزن بریم مسابقه! 🚀</button>
 </div>
